@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🎈 儿童节特别版 - 全家过河大冒险 🎈</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: '#FF6B9D',
+              secondary: '#FFD93D',
+              success: '#6BCB77',
+              danger: '#FF6B6B',
+              warning: '#FF9F43',
+              river: '#4ECDC4',
+              shore: '#A8E6CF',
+              boat: '#FFE66D',
+              character: {
+                father: '#45B7D1',
+                mother: '#FF9FF3',
+                son: '#54A0FF',
+                daughter: '#FF9F43',
+                hunter: '#6C5CE7',
+                dog: '#FD79A8'
+              }
+            },
+            fontFamily: {
+              game: ['"Comic Sans MS"', '"Chalkboard SE"', 'sans-serif']
+            },
+            boxShadow: {
+              character:
+                '0 4px 8px -1px rgba(0, 0, 0, 0.2), 0 2px 4px -1px rgba(0, 0, 0, 0.1)',
+              boat: '0 8px 12px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.2)',
+              balloon: '0 4px 15px rgba(0,0,0,0.15)'
+            },
+            animation: {
+              float: 'float 3s ease-in-out infinite',
+              'bounce-slow': 'bounce 2s ease-in-out infinite',
+              wiggle: 'wiggle 1s ease-in-out infinite'
+            },
+            keyframes: {
+              float: {
+                '0%, 100%': { transform: 'translateY(0px)' },
+                '50%': { transform: 'translateY(-10px)' }
+              },
+              wiggle: {
+                '0%, 100%': { transform: 'rotate(-3deg)' },
+                '50%': { transform: 'rotate(3deg)' }
+              }
+            }
+          }
+        }
+      };
+    </script>
+    <style type="text/tailwindcss">
+      @layer utilities {
+        .content-auto {
+          content-visibility: auto;
+        }
+        .shore {
+          background: linear-gradient(135deg, #a8e6cf 0%, #88d8b0 100%);
+          border: 4px solid #5cb85c;
+          border-radius: 16px;
+          min-height: 200px;
+          position: relative;
+          overflow: hidden;
+        }
+        .shore::before {
+          content: '';
+          position: absolute;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          height: 30px;
+          background: linear-gradient(
+            to top,
+            rgba(139, 195, 74, 0.3),
+            transparent
+          );
+        }
+        .river {
+          background: linear-gradient(180deg, #4ecdc4 0%, #26a69a 100%);
+          border: 4px solid #00897b;
+          border-radius: 16px;
+          min-height: 200px;
+          position: relative;
+          overflow: hidden;
+        }
+        .boat {
+          background: linear-gradient(135deg, #ffe66d 0%, #ffd93d 100%);
+          border: 3px solid #f39c12;
+          border-radius: 12px;
+          width: 100px;
+          height: 60px;
+          position: absolute;
+          transition: left 1s ease-in-out;
+          box-shadow: theme('boxShadow.boat');
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          gap: 5px;
+          padding: 5px;
+        }
+        .character {
+          width: 45px;
+          height: 45px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: white;
+          font-weight: bold;
+          font-size: 16px;
+          cursor: pointer;
+          transition: all 0.3s ease;
+          box-shadow: theme('boxShadow.character');
+          border: 3px solid white;
+          position: relative;
+        }
+        .character:hover {
+          transform: scale(1.15);
+          box-shadow: 0 8px 12px -2px rgba(0, 0, 0, 0.3);
+        }
+        .character.selected {
+          border-color: #ff6b9d;
+          box-shadow:
+            0 0 0 3px #ff6b9d,
+            0 8px 12px -2px rgba(0, 0, 0, 0.3);
+          animation: pulse 0.8s ease-in-out infinite;
+        }
+        @keyframes pulse {
+          0%,
+          100% {
+            transform: scale(1);
+          }
+          50% {
+            transform: scale(1.05);
+          }
+        }
+        .character-container {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 12px;
+          padding: 20px;
+          min-height: 160px;
+        }
+        .river-wave {
+          position: absolute;
+          bottom: 0;
+          left: 0;
+          width: 100%;
+          height: 12px;
+          background: repeating-linear-gradient(
+            45deg,
+            rgba(255, 255, 255, 0.4),
+            rgba(255, 255, 255, 0.4) 12px,
+            rgba(255, 255, 255, 0.15) 12px,
+            rgba(255, 255, 255, 0.15) 24px
+          );
+          animation: wave 8s linear infinite;
+        }
+        @keyframes wave {
+          0% {
+            background-position: 0 bottom;
+          }
+          100% {
+            background-position: 240px bottom;
+          }
+        }
+        .status-message {
+          transition: all 0.3s ease;
+          opacity: 0;
+          transform: translateY(-15px);
+        }
+        .status-message.show {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        .balloon {
+          position: absolute;
+          width: 30px;
+          height: 40px;
+          border-radius: 50% 50% 50% 50%;
+          animation: float 3s ease-in-out infinite;
+        }
+        .balloon::after {
+          content: '';
+          position: absolute;
+          bottom: -10px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 2px;
+          height: 15px;
+          background: #666;
+        }
+        .confetti {
+          position: absolute;
+          width: 10px;
+          height: 10px;
+          background: #ff6b9d;
+          transform: rotate(45deg);
+          animation: confetti-fall 3s ease-in infinite;
+        }
+        @keyframes confetti-fall {
+          0% {
+            transform: translateY(-10px) rotate(0deg);
+            opacity: 1;
+          }
+          100% {
+            transform: translateY(100vh) rotate(720deg);
+            opacity: 0;
+          }
+        }
+        .sun {
+          position: absolute;
+          width: 60px;
+          height: 60px;
+          background: radial-gradient(circle, #ffe066 0%, #ffd93d 100%);
+          border-radius: 50%;
+          box-shadow: 0 0 30px rgba(255, 217, 61, 0.6);
+        }
+        .grass {
+          position: absolute;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          height: 20px;
+          background: linear-gradient(to top, #66bb6a, #81c784);
+          border-radius: 0 0 12px 12px;
+        }
+      }
+    </style>
+  </head>
+  <body
+    class="min-h-screen font-game p-4 md:p-8 flex flex-col items-center justify-center relative overflow-hidden"
+    style="
+      background: linear-gradient(
+        180deg,
+        #ffeaa7 0%,
+        #ffe0b2 50%,
+        #ffd59a 100%
+      );
+    "
+  >
+    <div
+      class="balloon"
+      style="
+        background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+        top: 20px;
+        left: 5%;
+        animation-delay: 0s;
+      "
+    ></div>
+    <div
+      class="balloon"
+      style="
+        background: linear-gradient(135deg, #4ecdc4, #44a08d);
+        top: 30px;
+        right: 8%;
+        animation-delay: 0.5s;
+      "
+    ></div>
+    <div
+      class="balloon"
+      style="
+        background: linear-gradient(135deg, #ff9ff3, #f368e0);
+        top: 15px;
+        left: 20%;
+        animation-delay: 1s;
+      "
+    ></div>
+    <div
+      class="balloon"
+      style="
+        background: linear-gradient(135deg, #54a0ff, #5f27cd);
+        top: 25px;
+        right: 25%;
+        animation-delay: 1.5s;
+      "
+    ></div>
+    <div
+      class="balloon"
+      style="
+        background: linear-gradient(135deg, #ffe66d, #ff9f43);
+        top: 10px;
+        left: 45%;
+        animation-delay: 2s;
+      "
+    ></div>
+
+    <div class="sun" style="top: 30px; right: 5%"></div>
+
+    <div
+      class="max-w-4xl w-full bg-white/95 rounded-3xl shadow-2xl overflow-hidden p-6 md:p-8 relative"
+    >
+      <div
+        class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-pink-400 via-yellow-400 via-green-400 via-blue-400 to-purple-400"
+      ></div>
+
+      <header class="text-center mb-8">
+        <div class="flex items-center justify-center gap-3 mb-3">
+          <span class="text-3xl">🎈</span>
+          <h1
+            class="text-[clamp(1.6rem,5vw,2.3rem)] font-bold bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500 bg-clip-text text-transparent mb-2"
+          >
+            全家过河大冒险
+          </h1>
+          <span class="text-3xl">🎉</span>
+        </div>
+        <p class="text-gray-600 text-lg flex items-center justify-center gap-2">
+          <span>🎁</span>儿童节特别版<span>🎁</span>
+        </p>
+        <p class="text-gray-500 mt-2">帮助一家人安全过河，挑战你的智慧！</p>
+      </header>
+
+      <div class="status-container mb-6 text-center">
+        <div
+          id="success-message"
+          class="status-message bg-gradient-to-r from-green-100 to-emerald-100 text-green-600 py-3 px-6 rounded-full text-xl font-semibold hidden border-2 border-green-300"
+        >
+          <i class="fa fa-star mr-2"></i>太棒了！继续加油！
+        </div>
+        <div
+          id="error-message"
+          class="status-message bg-gradient-to-r from-pink-100 to-red-100 text-red-600 py-3 px-6 rounded-full text-xl font-semibold hidden border-2 border-red-300"
+        >
+          <i class="fa fa-heart-broken mr-2"></i><span id="error-text"></span>
+        </div>
+        <div
+          id="win-message"
+          class="status-message bg-gradient-to-r from-yellow-100 via-pink-100 to-purple-100 text-purple-700 py-5 px-8 rounded-full text-2xl font-bold hidden border-3 border-yellow-400"
+        >
+          <i class="fa fa-trophy mr-2"></i>🎉 恭喜通关！六一快乐！🎉
+        </div>
+      </div>
+
+      <div class="game-container mb-8">
+        <div class="flex flex-col md:flex-row gap-4">
+          <div class="flex-1">
+            <h2
+              class="text-center text-lg font-bold mb-2 text-gray-700 flex items-center justify-center gap-2"
+            >
+              <span>🌳</span>幸福岸<span>🌳</span>
+            </h2>
+            <div id="left-shore" class="shore character-container">
+              <div class="grass"></div>
+            </div>
+          </div>
+          <div class="flex-1 md:flex-none md:w-48">
+            <h2
+              class="text-center text-lg font-bold mb-2 text-gray-700 flex items-center justify-center gap-2"
+            >
+              <span>🌊</span>欢乐河<span>🌊</span>
+            </h2>
+            <div class="river">
+              <div class="river-wave"></div>
+              <div id="boat" class="boat left-boat" style="left: 20px">
+                <!-- 船上角色将动态添加 -->
+              </div>
+            </div>
+          </div>
+          <div class="flex-1">
+            <h2
+              class="text-center text-lg font-bold mb-2 text-gray-700 flex items-center justify-center gap-2"
+            >
+              <span>🏰</span>童话岛<span>🏰</span>
+            </h2>
+            <div id="right-shore" class="shore character-container">
+              <div class="grass"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls flex justify-center gap-4 mb-6">
+        <button
+          id="cross-button"
+          class="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white font-bold py-3 px-8 rounded-full transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 shadow-lg hover:shadow-xl"
+        >
+          <i class="fa fa-ship mr-2"></i>🚀 出发过河
+        </button>
+        <button
+          id="reset-button"
+          class="bg-gradient-to-r from-orange-400 to-yellow-400 hover:from-orange-500 hover:to-yellow-500 text-white font-bold py-3 px-8 rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl"
+        >
+          <i class="fa fa-refresh mr-2"></i>🔄 重新开始
+        </button>
+      </div>
+
+      <div
+        class="rules bg-gradient-to-br from-yellow-50 via-pink-50 to-purple-50 p-6 rounded-2xl border-2 border-dashed border-pink-300 mb-6"
+      >
+        <h2
+          class="text-xl font-bold mb-3 flex items-center justify-center gap-2 text-gray-800"
+        >
+          <span>📜</span>游戏规则<span>📜</span>
+        </h2>
+        <ul class="list-disc pl-6 space-y-2 text-gray-700">
+          <li>🚤 小船每次最多坐2个人哦~</li>
+          <li>👨👩👴 必须让大人开船（爸比、妈咪或爷爷）</li>
+          <li>🐕 爷爷不在时，汪汪会吓人</li>
+          <li>🍬 爸比不在时，妈咪会给儿子们很多糖果，会长蛀牙的</li>
+          <li>🍬 妈咪不在时，爸比会给女儿们很多糖果，会长蛀牙的</li>
+          <li>👆 点击角色上船/下船，再点"出发过河"</li>
+        </ul>
+      </div>
+
+      <div
+        class="characters-legend grid grid-cols-2 md:grid-cols-4 gap-4 text-sm"
+      >
+        <div class="flex items-center justify-center bg-blue-50 p-3 rounded-xl">
+          <div class="character bg-character-father mr-2">爸</div>
+          <span>爸比</span>
+        </div>
+        <div class="flex items-center justify-center bg-blue-50 p-3 rounded-xl">
+          <div class="character bg-character-son mr-2">👦</div>
+          <span>大宝/小宝</span>
+        </div>
+        <div class="flex items-center justify-center bg-pink-50 p-3 rounded-xl">
+          <div class="character bg-character-mother mr-2">妈</div>
+          <span>妈咪</span>
+        </div>
+        <div
+          class="flex items-center justify-center bg-orange-50 p-3 rounded-xl"
+        >
+          <div class="character bg-character-daughter mr-2">👧</div>
+          <span>小美/小丽</span>
+        </div>
+        <div
+          class="flex items-center justify-center bg-purple-50 p-3 rounded-xl"
+        >
+          <div class="character bg-character-hunter mr-2">👴</div>
+          <span>爷爷</span>
+        </div>
+        <div class="flex items-center justify-center bg-pink-50 p-3 rounded-xl">
+          <div class="character bg-character-dog mr-2">🐕</div>
+          <span>汪汪</span>
+        </div>
+      </div>
+
+      <div class="mt-6 text-center">
+        <p class="text-gray-500 text-sm flex items-center justify-center gap-2">
+          <span>🎈</span>祝所有小朋友大朋友六一儿童节快乐！<span>🎈</span>
+        </p>
+      </div>
+    </div>
+
+    <script>
+      const characters = [
+        {
+          id: 'father',
+          name: '爸比',
+          shortName: '爸',
+          color: 'bg-character-father',
+          type: 'adult',
+          family: 'father'
+        },
+        {
+          id: 'son1',
+          name: '大宝',
+          shortName: '👦',
+          color: 'bg-character-son',
+          type: 'child',
+          family: 'father'
+        },
+        {
+          id: 'son2',
+          name: '小宝',
+          shortName: '👦',
+          color: 'bg-character-son',
+          type: 'child',
+          family: 'father'
+        },
+        {
+          id: 'mother',
+          name: '妈咪',
+          shortName: '妈',
+          color: 'bg-character-mother',
+          type: 'adult',
+          family: 'mother'
+        },
+        {
+          id: 'daughter1',
+          name: '小美',
+          shortName: '👧',
+          color: 'bg-character-daughter',
+          type: 'child',
+          family: 'mother'
+        },
+        {
+          id: 'daughter2',
+          name: '小丽',
+          shortName: '👧',
+          color: 'bg-character-daughter',
+          type: 'child',
+          family: 'mother'
+        },
+        {
+          id: 'hunter',
+          name: '爷爷',
+          shortName: '👴',
+          color: 'bg-character-hunter',
+          type: 'adult',
+          family: 'hunter'
+        },
+        {
+          id: 'dog',
+          name: '汪汪',
+          shortName: '🐕',
+          color: 'bg-character-dog',
+          type: 'animal',
+          family: 'hunter'
+        }
+      ];
+
+      let gameState = {
+        leftShore: [...characters.map((c) => c.id)],
+        rightShore: [],
+        boat: [],
+        boatPosition: 'left',
+        moves: 0
+      };
+
+      const leftShoreEl = document.getElementById('left-shore');
+      const rightShoreEl = document.getElementById('right-shore');
+      const boatEl = document.getElementById('boat');
+      const crossButton = document.getElementById('cross-button');
+      const resetButton = document.getElementById('reset-button');
+      const successMessage = document.getElementById('success-message');
+      const errorMessage = document.getElementById('error-message');
+      const errorText = document.getElementById('error-text');
+      const winMessage = document.getElementById('win-message');
+
+      function initGame() {
+        gameState = {
+          leftShore: [...characters.map((c) => c.id)],
+          rightShore: [],
+          boat: [],
+          boatPosition: 'left',
+          moves: 0
+        };
+        renderGame();
+        hideAllMessages();
+      }
+
+      function renderGame() {
+        leftShoreEl.innerHTML = '<div class="grass"></div>';
+        rightShoreEl.innerHTML = '<div class="grass"></div>';
+        boatEl.innerHTML = '';
+
+        gameState.leftShore.forEach((charId) => {
+          const character = characters.find((c) => c.id === charId);
+          leftShoreEl.insertBefore(
+            createCharacterElement(character),
+            leftShoreEl.firstChild
+          );
+        });
+
+        gameState.rightShore.forEach((charId) => {
+          const character = characters.find((c) => c.id === charId);
+          rightShoreEl.insertBefore(
+            createCharacterElement(character),
+            rightShoreEl.firstChild
+          );
+        });
+
+        gameState.boat.forEach((charId) => {
+          const character = characters.find((c) => c.id === charId);
+          const charEl = createCharacterElement(character);
+          charEl.classList.add('selected');
+          boatEl.appendChild(charEl);
+        });
+
+        if (gameState.boatPosition === 'left') {
+          boatEl.style.left = '20px';
+        } else {
+          boatEl.style.left = boatEl.parentElement.offsetWidth - 120 + 'px';
+        }
+
+        if (gameState.leftShore.length === 0 && gameState.boat.length === 0) {
+          showWinMessage();
+        }
+
+        crossButton.disabled = gameState.boat.length === 0;
+      }
+
+      function createCharacterElement(character) {
+        const charEl = document.createElement('div');
+        charEl.className = `character ${character.color}`;
+        charEl.textContent = character.shortName;
+        charEl.title = character.name;
+        charEl.dataset.characterId = character.id;
+
+        charEl.addEventListener('click', () =>
+          toggleCharacterSelection(character.id)
+        );
+
+        return charEl;
+      }
+
+      function toggleCharacterSelection(charId) {
+        const isOnLeftShore = gameState.leftShore.includes(charId);
+        const isOnRightShore = gameState.rightShore.includes(charId);
+        const isOnBoat = gameState.boat.includes(charId);
+
+        if (isOnBoat) {
+          gameState.boat = gameState.boat.filter((id) => id !== charId);
+          if (gameState.boatPosition === 'left') {
+            gameState.leftShore.push(charId);
+          } else {
+            gameState.rightShore.push(charId);
+          }
+        } else if (
+          (isOnLeftShore && gameState.boatPosition === 'left') ||
+          (isOnRightShore && gameState.boatPosition === 'right')
+        ) {
+          if (gameState.boat.length < 2) {
+            gameState.boat.push(charId);
+            if (isOnLeftShore) {
+              gameState.leftShore = gameState.leftShore.filter(
+                (id) => id !== charId
+              );
+            } else {
+              gameState.rightShore = gameState.rightShore.filter(
+                (id) => id !== charId
+              );
+            }
+          } else {
+            showErrorMessage('船已满啦！最多只能坐2人哦~');
+            return;
+          }
+        } else {
+          showErrorMessage('只能选择当前岸边的角色哦~');
+          return;
+        }
+
+        renderGame();
+      }
+
+      function crossRiver() {
+        hideAllMessages();
+
+        const hasDriver = gameState.boat.some((charId) => {
+          const character = characters.find((c) => c.id === charId);
+          return character.type === 'adult';
+        });
+
+        if (!hasDriver) {
+          showErrorMessage('需要大人来开船哦！爸比、妈咪或爷爷都可以~');
+          return;
+        }
+
+        const movingCharacters = [...gameState.boat];
+        const destinationShore =
+          gameState.boatPosition === 'left' ? 'rightShore' : 'leftShore';
+        gameState[destinationShore] = [
+          ...gameState[destinationShore],
+          ...movingCharacters
+        ];
+        gameState.boat = [];
+        gameState.boatPosition =
+          gameState.boatPosition === 'left' ? 'right' : 'left';
+        gameState.moves++;
+
+        const leftConflict = checkShoreConflict(gameState.leftShore);
+        const rightConflict = checkShoreConflict(gameState.rightShore);
+
+        if (leftConflict || rightConflict) {
+          const sourceShore =
+            gameState.boatPosition === 'left' ? 'rightShore' : 'leftShore';
+          gameState[sourceShore] = [
+            ...gameState[sourceShore],
+            ...movingCharacters
+          ];
+          gameState[destinationShore] = gameState[destinationShore].filter(
+            (id) => !movingCharacters.includes(id)
+          );
+          gameState.boatPosition =
+            gameState.boatPosition === 'left' ? 'right' : 'left';
+          gameState.moves--;
+
+          showErrorMessage(leftConflict || rightConflict);
+          renderGame();
+          return;
+        }
+
+        if (gameState.leftShore.length === 0 && gameState.boat.length === 0) {
+          showWinMessage();
+        } else {
+          showSuccessMessage();
+        }
+        renderGame();
+      }
+
+      function checkShoreConflict(shoreCharacters) {
+        const charsOnShore = shoreCharacters.map((id) =>
+          characters.find((c) => c.id === id)
+        );
+
+        const hasHunter = charsOnShore.some(
+          (c) => c.family === 'hunter' && c.type === 'adult'
+        );
+        const hasDog = charsOnShore.some((c) => c.id === 'dog');
+        const hasHumans = charsOnShore.some((c) => c.family !== 'hunter');
+
+        if (!hasHunter && hasDog && hasHumans) {
+          return '汪汪找不到爷爷会害怕的~';
+        }
+
+        const hasFather = charsOnShore.some(
+          (c) => c.family === 'father' && c.type === 'adult'
+        );
+        const hasMother = charsOnShore.some(
+          (c) => c.family === 'mother' && c.type === 'adult'
+        );
+        const hasSons = charsOnShore.some(
+          (c) => c.family === 'father' && c.type === 'child'
+        );
+
+        if (!hasFather && hasMother && hasSons) {
+          return '妈咪给大宝小宝太多糖果了，会长蛀牙！';
+        }
+
+        const hasDaughters = charsOnShore.some(
+          (c) => c.family === 'mother' && c.type === 'child'
+        );
+
+        if (!hasMother && hasFather && hasDaughters) {
+          return '爸比给小美小丽太多糖果了，会长蛀牙！';
+        }
+
+        return null;
+      }
+
+      function showSuccessMessage() {
+        hideAllMessages();
+        successMessage.classList.remove('hidden');
+        successMessage.classList.add('show');
+        setTimeout(() => {
+          successMessage.classList.remove('show');
+          setTimeout(() => successMessage.classList.add('hidden'), 300);
+        }, 2000);
+      }
+
+      function showErrorMessage(message) {
+        hideAllMessages();
+        errorText.textContent = message;
+        errorMessage.classList.remove('hidden');
+        errorMessage.classList.add('show');
+        setTimeout(() => {
+          errorMessage.classList.remove('show');
+          setTimeout(() => errorMessage.classList.add('hidden'), 300);
+        }, 3000);
+      }
+
+      function showWinMessage() {
+        winMessage.classList.remove('hidden');
+        winMessage.classList.add('show');
+        crossButton.disabled = true;
+      }
+
+      function hideAllMessages() {
+        successMessage.classList.add('hidden');
+        successMessage.classList.remove('show');
+        errorMessage.classList.add('hidden');
+        errorMessage.classList.remove('show');
+        winMessage.classList.add('hidden');
+        winMessage.classList.remove('show');
+      }
+
+      crossButton.addEventListener('click', crossRiver);
+      resetButton.addEventListener('click', initGame);
+
+      initGame();
+    </script>
+  </body>
+</html>
