@@ -177,11 +177,19 @@
         .status-message {
           transition: all 0.3s ease;
           opacity: 0;
-          transform: translateY(-15px);
+          transform: translateY(-15px) scale(0.9);
+          pointer-events: none;
+          position: fixed;
+          left: 50%;
+          top: 50%;
+          transform: translateX(-50%) translateY(-50%) scale(0.9);
+          z-index: 1000;
+          box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
         }
         .status-message.show {
           opacity: 1;
-          transform: translateY(0);
+          transform: translateX(-50%) translateY(-50%) scale(1);
+          pointer-events: auto;
         }
         .balloon {
           position: absolute;
@@ -320,22 +328,22 @@
         <p class="text-gray-500 mt-2">帮助一家人安全过河，挑战你的智慧！</p>
       </header>
 
-      <div class="status-container mb-6 text-center">
+      <div class="status-container mb-6 text-center" style="min-height: 60px">
         <div
           id="success-message"
-          class="status-message bg-gradient-to-r from-green-100 to-emerald-100 text-green-600 py-3 px-6 rounded-full text-xl font-semibold hidden border-2 border-green-300"
+          class="status-message bg-gradient-to-r from-green-100 to-emerald-100 text-green-600 py-3 px-6 rounded-full text-xl font-semibold border-2 border-green-300"
         >
           <i class="fa fa-star mr-2"></i>太棒了！继续加油！
         </div>
         <div
           id="error-message"
-          class="status-message bg-gradient-to-r from-pink-100 to-red-100 text-red-600 py-3 px-6 rounded-full text-xl font-semibold hidden border-2 border-red-300"
+          class="status-message bg-gradient-to-r from-pink-100 to-red-100 text-red-600 py-3 px-6 rounded-full text-xl font-semibold border-2 border-red-300"
         >
           <i class="fa fa-heart-broken mr-2"></i><span id="error-text"></span>
         </div>
         <div
           id="win-message"
-          class="status-message bg-gradient-to-r from-yellow-100 via-pink-100 to-purple-100 text-purple-700 py-5 px-8 rounded-full text-2xl font-bold hidden border-3 border-yellow-400"
+          class="status-message bg-gradient-to-r from-yellow-100 via-pink-100 to-purple-100 text-purple-700 py-5 px-8 rounded-full text-2xl font-bold border-3 border-yellow-400"
         >
           <i class="fa fa-trophy mr-2"></i>🎉 恭喜通关！六一快乐！🎉
         </div>
@@ -416,31 +424,31 @@
         class="characters-legend grid grid-cols-2 md:grid-cols-4 gap-4 text-sm"
       >
         <div class="flex items-center justify-center bg-blue-50 p-3 rounded-xl">
-          <div class="character bg-character-father mr-2">爸</div>
+          <div class="character bg-character-father mr-2">爸爸</div>
           <span>爸比</span>
         </div>
         <div class="flex items-center justify-center bg-blue-50 p-3 rounded-xl">
-          <div class="character bg-character-son mr-2">👦</div>
+          <div class="character bg-character-son mr-2">儿子</div>
           <span>大宝/小宝</span>
         </div>
         <div class="flex items-center justify-center bg-pink-50 p-3 rounded-xl">
-          <div class="character bg-character-mother mr-2">妈</div>
+          <div class="character bg-character-mother mr-2">妈妈</div>
           <span>妈咪</span>
         </div>
         <div
           class="flex items-center justify-center bg-orange-50 p-3 rounded-xl"
         >
-          <div class="character bg-character-daughter mr-2">👧</div>
+          <div class="character bg-character-daughter mr-2">女儿</div>
           <span>小美/小丽</span>
         </div>
         <div
           class="flex items-center justify-center bg-purple-50 p-3 rounded-xl"
         >
-          <div class="character bg-character-hunter mr-2">👴</div>
+          <div class="character bg-character-hunter mr-2">爷爷</div>
           <span>爷爷</span>
         </div>
         <div class="flex items-center justify-center bg-pink-50 p-3 rounded-xl">
-          <div class="character bg-character-dog mr-2">🐕</div>
+          <div class="character bg-character-dog mr-2">狗狗</div>
           <span>汪汪</span>
         </div>
       </div>
@@ -457,7 +465,7 @@
         {
           id: 'father',
           name: '爸比',
-          shortName: '爸',
+          shortName: '爸爸',
           color: 'bg-character-father',
           type: 'adult',
           family: 'father'
@@ -465,7 +473,7 @@
         {
           id: 'son1',
           name: '大宝',
-          shortName: '👦',
+          shortName: '儿子',
           color: 'bg-character-son',
           type: 'child',
           family: 'father'
@@ -473,7 +481,7 @@
         {
           id: 'son2',
           name: '小宝',
-          shortName: '👦',
+          shortName: '儿子',
           color: 'bg-character-son',
           type: 'child',
           family: 'father'
@@ -481,7 +489,7 @@
         {
           id: 'mother',
           name: '妈咪',
-          shortName: '妈',
+          shortName: '妈妈',
           color: 'bg-character-mother',
           type: 'adult',
           family: 'mother'
@@ -489,7 +497,7 @@
         {
           id: 'daughter1',
           name: '小美',
-          shortName: '👧',
+          shortName: '女儿',
           color: 'bg-character-daughter',
           type: 'child',
           family: 'mother'
@@ -497,7 +505,7 @@
         {
           id: 'daughter2',
           name: '小丽',
-          shortName: '👧',
+          shortName: '女儿',
           color: 'bg-character-daughter',
           type: 'child',
           family: 'mother'
@@ -505,7 +513,7 @@
         {
           id: 'hunter',
           name: '爷爷',
-          shortName: '👴',
+          shortName: '爷爷',
           color: 'bg-character-hunter',
           type: 'adult',
           family: 'hunter'
@@ -513,7 +521,7 @@
         {
           id: 'dog',
           name: '汪汪',
-          shortName: '🐕',
+          shortName: '狗狗',
           color: 'bg-character-dog',
           type: 'animal',
           family: 'hunter'
@@ -761,17 +769,14 @@
       }
 
       function showWinMessage() {
-        winMessage.classList.remove('hidden');
         winMessage.classList.add('show');
+        winMessage.classList.remove('hidden');
         crossButton.disabled = true;
       }
 
       function hideAllMessages() {
-        successMessage.classList.add('hidden');
         successMessage.classList.remove('show');
-        errorMessage.classList.add('hidden');
         errorMessage.classList.remove('show');
-        winMessage.classList.add('hidden');
         winMessage.classList.remove('show');
       }
 
